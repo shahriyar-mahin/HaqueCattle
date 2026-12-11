@@ -47,8 +47,11 @@ public abstract class Animal {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
-
+    
     public void setTotalPurchaseCost(double cost) {
         this.totalPurchaseCost = cost;
+    }
+    public void setBreed(String breed) {
+        this.breed = breed;
     }
 }

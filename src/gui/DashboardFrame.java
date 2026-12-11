@@ -90,7 +90,12 @@ public class DashboardFrame extends JFrame {
 
             button.addActionListener(e -> {
 
-                if (!item.equals("Dashboard")) {
+                if (item.equals("Cattle Management")) {
+
+                    new CattleFrame();
+
+                } else if (!item.equals("Dashboard")) {
+
                     JOptionPane.showMessageDialog(
                         this,
                         item + " module will be developed next."
