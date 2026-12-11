@@ -94,7 +94,13 @@ public class DashboardFrame extends JFrame {
 
                     new CattleFrame();
 
-                } else if (!item.equals("Dashboard")) {
+                } 
+                else if (item.equals("Goat Management")) {
+
+                    new GoatFrame();
+
+                }
+                else if (!item.equals("Dashboard")) {
 
                     JOptionPane.showMessageDialog(
                         this,
