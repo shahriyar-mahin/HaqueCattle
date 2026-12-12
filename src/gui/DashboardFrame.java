@@ -105,6 +105,21 @@ public class DashboardFrame extends JFrame {
                     new DuckFrame();
 
                 }
+                else if (item.equals("Purchase Management")) {
+                    new PurchaseFrame();
+                }
+                else if (item.equals("Sales Management")) {
+                    new SalesFrame();
+                }
+                else if (item.equals("Expense Management")) {
+                    new ExpenseFrame();
+                }
+                else if (item.equals("Farm Valuation")) {
+                    new FarmValuationFrame();
+                }
+                else if (item.equals("Profit & Loss")) {
+                    new ProfitLossFrame();
+                }
                 else if (!item.equals("Dashboard")) {
 
                     JOptionPane.showMessageDialog(
