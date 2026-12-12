@@ -100,6 +100,11 @@ public class DashboardFrame extends JFrame {
                     new GoatFrame();
 
                 }
+                else if (item.equals("Duck Management")) {
+
+                    new DuckFrame();
+
+                }
                 else if (!item.equals("Dashboard")) {
 
                     JOptionPane.showMessageDialog(
