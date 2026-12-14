@@ -1,107 +1,95 @@
 
 package service;
 
+import java.util.ArrayList;
+
 import data.FarmData;
-import model.Purchase;
 import model.Cattle;
 import model.Goat;
 import model.Duck;
+import model.Purchase;
+import util.FileHandler;
 
 public class PurchaseService {
 
     public boolean addPurchase(Purchase purchase) {
 
-        // Check duplicate Purchase ID
+        if (purchase == null) return false;
+
+        if (purchase.getQuantity() <= 0 ||
+                purchase.getTotalCost() <= 0) {
+            return false;
+        }
+
         for (Purchase p : FarmData.purchaseList) {
             if (p.getPurchaseId() == purchase.getPurchaseId()) {
                 return false;
             }
         }
 
-        int animalId = getNextAnimalId(purchase.getAnimalType());
+        int nextAnimalId = 1;
 
-        // Add Cattle
-        if (purchase.getAnimalType().equals("Cattle")) {
+        String type = purchase.getAnimalType();
 
-            Cattle cattle = new Cattle(
-                animalId,
-                purchase.getBreed(),
-                purchase.getQuantity(),
-                purchase.getTotalCost(),
-                purchase.getPurchaseDate(),
-                purchase.getCategory(),
-                purchase.getSupplierName()
+        if (type.equalsIgnoreCase("Cattle")) {
+
+            for (Cattle c : FarmData.cattleList) {
+                nextAnimalId = Math.max(nextAnimalId, c.getId() + 1);
+            }
+
+            FarmData.cattleList.add(
+                new Cattle(nextAnimalId,
+                    purchase.getBreed(),
+                    purchase.getQuantity(),
+                    purchase.getTotalCost(),
+                    purchase.getPurchaseDate(),
+                    purchase.getCategory(),
+                    purchase.getSupplierName())
             );
 
-            FarmData.cattleList.add(cattle);
-        }
+        } else if (type.equalsIgnoreCase("Goat")) {
 
-        // Add Goat
-        else if (purchase.getAnimalType().equals("Goat")) {
+            for (Goat g : FarmData.goatList) {
+                nextAnimalId = Math.max(nextAnimalId, g.getId() + 1);
+            }
 
-            Goat goat = new Goat(
-                animalId,
-                purchase.getBreed(),
-                purchase.getQuantity(),
-                purchase.getTotalCost(),
-                purchase.getPurchaseDate(),
-                purchase.getCategory(),
-                purchase.getSupplierName()
+            FarmData.goatList.add(
+                new Goat(nextAnimalId,
+                    purchase.getBreed(),
+                    purchase.getQuantity(),
+                    purchase.getTotalCost(),
+                    purchase.getPurchaseDate(),
+                    purchase.getCategory(),
+                    purchase.getSupplierName())
             );
 
-            FarmData.goatList.add(goat);
-        }
+        } else if (type.equalsIgnoreCase("Duck")) {
 
-        // Add Duck
-        else if (purchase.getAnimalType().equals("Duck")) {
+            for (Duck d : FarmData.duckList) {
+                nextAnimalId = Math.max(nextAnimalId, d.getId() + 1);
+            }
 
-            Duck duck = new Duck(
-                animalId,
-                purchase.getBreed(),
-                purchase.getQuantity(),
-                purchase.getTotalCost(),
-                purchase.getPurchaseDate(),
-                purchase.getCategory(),
-                purchase.getSupplierName()
+            FarmData.duckList.add(
+                new Duck(nextAnimalId,
+                    purchase.getBreed(),
+                    purchase.getQuantity(),
+                    purchase.getTotalCost(),
+                    purchase.getPurchaseDate(),
+                    purchase.getCategory(),
+                    purchase.getSupplierName())
             );
 
-            FarmData.duckList.add(duck);
-        }
-
-        else {
+        } else {
             return false;
         }
 
         FarmData.purchaseList.add(purchase);
+
+        FileHandler.saveData();
         return true;
     }
 
-    private int getNextAnimalId(String animalType) {
-
-        int maxId = 0;
-
-        if (animalType.equals("Cattle")) {
-            for (Cattle a : FarmData.cattleList) {
-                maxId = Math.max(maxId, a.getId());
-            }
-        }
-
-        else if (animalType.equals("Goat")) {
-            for (Goat a : FarmData.goatList) {
-                maxId = Math.max(maxId, a.getId());
-            }
-        }
-
-        else if (animalType.equals("Duck")) {
-            for (Duck a : FarmData.duckList) {
-                maxId = Math.max(maxId, a.getId());
-            }
-        }
-
-        return maxId + 1;
-    }
-
-    public java.util.ArrayList<Purchase> getAllPurchases() {
+    public ArrayList<Purchase> getAllPurchases() {
         return FarmData.purchaseList;
     }
 

@@ -5,24 +5,32 @@ import java.util.ArrayList;
 
 import data.FarmData;
 import model.Duck;
+import util.FileHandler;
 
 public class DuckService {
 
-    // Add Duck
-    public void addDuck(Duck duck) {
+    public boolean addDuck(Duck duck) {
+
+        if (duck == null) return false;
+
+        for (Duck d : FarmData.duckList) {
+            if (d.getId() == duck.getId()) {
+                return false;
+            }
+        }
+
         FarmData.duckList.add(duck);
+        FileHandler.saveData();
+        return true;
     }
 
-    // Get All Ducks
     public ArrayList<Duck> getAllDucks() {
         return FarmData.duckList;
     }
 
-    // Search Duck
     public Duck searchDuck(int id) {
 
         for (Duck d : FarmData.duckList) {
-
             if (d.getId() == id) {
                 return d;
             }
@@ -31,43 +39,39 @@ public class DuckService {
         return null;
     }
 
-    // Delete Duck
     public boolean deleteDuck(int id) {
 
-        Duck duck = searchDuck(id);
+        for (int i = 0; i < FarmData.duckList.size(); i++) {
 
-        if (duck != null) {
+            if (FarmData.duckList.get(i).getId() == id) {
 
-            FarmData.duckList.remove(duck);
-            return true;
+                FarmData.duckList.remove(i);
+                FileHandler.saveData();
+                return true;
+            }
         }
 
         return false;
     }
 
-    // Update Duck
-    public boolean updateDuck(
-            int id, String breed,
+    public boolean updateDuck(int id, String breed,
             int quantity, double cost,
             String category, String supplier) {
 
-        Duck d = searchDuck(id);
+        Duck duck = searchDuck(id);
 
-        if (d != null) {
+        if (duck == null) return false;
 
-            d.setBreed(breed);
-            d.setQuantity(quantity);
-            d.setTotalPurchaseCost(cost);
-            d.setCategory(category);
-            d.setSupplierName(supplier);
+        duck.setBreed(breed);
+        duck.setQuantity(quantity);
+        duck.setTotalPurchaseCost(cost);
+        duck.setCategory(category);
+        duck.setSupplierName(supplier);
 
-            return true;
-        }
-
-        return false;
+        FileHandler.saveData();
+        return true;
     }
 
-    // Total Duck Quantity
     public int getTotalQuantity() {
 
         int total = 0;
@@ -79,7 +83,6 @@ public class DuckService {
         return total;
     }
 
-    // Total Purchase Cost
     public double getTotalPurchaseCost() {
 
         double total = 0;

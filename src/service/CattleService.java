@@ -1,27 +1,43 @@
 
-
 package service;
 
 import java.util.ArrayList;
 
 import data.FarmData;
 import model.Cattle;
+import util.FileHandler;
 
 public class CattleService {
 
-    // Add Cattle
-    public void addCattle(Cattle cattle) {
+    // ADD CATTLE
+    public boolean addCattle(Cattle cattle) {
+
+        if (cattle == null) {
+            return false;
+        }
+
+        // Check duplicate ID
+        for (Cattle c : FarmData.cattleList) {
+
+            if (c.getId() == cattle.getId()) {
+                return false;
+            }
+        }
 
         FarmData.cattleList.add(cattle);
+
+        FileHandler.saveData();
+
+        return true;
     }
 
-    // Get All Cattle
+    // GET ALL CATTLE
     public ArrayList<Cattle> getAllCattle() {
 
         return FarmData.cattleList;
     }
 
-    // Search Cattle
+    // SEARCH CATTLE
     public Cattle searchCattle(int id) {
 
         for (Cattle c : FarmData.cattleList) {
@@ -34,43 +50,55 @@ public class CattleService {
         return null;
     }
 
-    // Delete Cattle
+    // DELETE CATTLE
     public boolean deleteCattle(int id) {
+
+        for (Cattle c : FarmData.cattleList) {
+
+            if (c.getId() == id) {
+
+                FarmData.cattleList.remove(c);
+
+                FileHandler.saveData();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // UPDATE CATTLE
+    public boolean updateCattle(
+            int id,
+            String breed,
+            int quantity,
+            double cost,
+            String category,
+            String supplier) {
 
         Cattle cattle = searchCattle(id);
 
-        if (cattle != null) {
-
-            FarmData.cattleList.remove(cattle);
-            return true;
+        if (cattle == null) {
+            return false;
         }
 
-        return false;
-    }
-
-    // Update Cattle
-    public boolean updateCattle(
-            int id, String breed,
-            int quantity, double cost,
-            String category, String supplier) {
-
-        Cattle c = searchCattle(id);
-
-        if (c != null) {
-
-            c.setBreed(breed);
-            c.setQuantity(quantity);
-            c.setTotalPurchaseCost(cost);
-            c.setCategory(category);
-            c.setSupplierName(supplier);
-
-            return true;
+        if (quantity < 0 || cost < 0) {
+            return false;
         }
 
-        return false;
+        cattle.setBreed(breed);
+        cattle.setQuantity(quantity);
+        cattle.setTotalPurchaseCost(cost);
+        cattle.setCategory(category);
+        cattle.setSupplierName(supplier);
+
+        FileHandler.saveData();
+
+        return true;
     }
 
-    // Total Cattle Quantity
+    // TOTAL QUANTITY
     public int getTotalQuantity() {
 
         int total = 0;
@@ -82,7 +110,7 @@ public class CattleService {
         return total;
     }
 
-    // Total Purchase Cost
+    // TOTAL PURCHASE COST
     public double getTotalPurchaseCost() {
 
         double total = 0;

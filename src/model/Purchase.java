@@ -1,8 +1,9 @@
 
 package model;
+import java.io.Serializable;
+public class Purchase implements Serializable {
 
-public class Purchase {
-
+    private static final long serialVersionUID = 1L;
     private int purchaseId;
     private String animalType;
     private String category;

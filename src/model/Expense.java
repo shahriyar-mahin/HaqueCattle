@@ -1,8 +1,9 @@
 
 package model;
+import java.io.Serializable;
+public class Expense implements Serializable {
 
-public class Expense {
-
+    private static final long serialVersionUID = 1L;
     private int expenseId;
     private String category;
     private double amount;

@@ -4,109 +4,114 @@ package service;
 import java.util.ArrayList;
 
 import data.FarmData;
-import model.Animal;
 import model.Cattle;
 import model.Goat;
 import model.Duck;
 import model.Sale;
+import util.FileHandler;
 
 public class SaleService {
 
-    // Find animal by type and ID
-    private Animal findAnimal(String animalType, int animalId) {
+    private Object findAnimal(String type, int id) {
 
-        if (animalType.equals("Cattle")) {
-
-            for (Cattle a : FarmData.cattleList) {
-                if (a.getId() == animalId) {
-                    return a;
-                }
+        if (type.equalsIgnoreCase("Cattle")) {
+            for (Cattle c : FarmData.cattleList) {
+                if (c.getId() == id) return c;
             }
         }
 
-        else if (animalType.equals("Goat")) {
-
-            for (Goat a : FarmData.goatList) {
-                if (a.getId() == animalId) {
-                    return a;
-                }
+        else if (type.equalsIgnoreCase("Goat")) {
+            for (Goat g : FarmData.goatList) {
+                if (g.getId() == id) return g;
             }
         }
 
-        else if (animalType.equals("Duck")) {
-
-            for (Duck a : FarmData.duckList) {
-                if (a.getId() == animalId) {
-                    return a;
-                }
+        else if (type.equalsIgnoreCase("Duck")) {
+            for (Duck d : FarmData.duckList) {
+                if (d.getId() == id) return d;
             }
         }
 
         return null;
     }
 
-    // Add sale and calculate COGS
     public boolean addSale(Sale sale) {
 
         if (sale == null ||
-            sale.getSaleId() <= 0 ||
-            sale.getAnimalId() <= 0 ||
-            sale.getQuantity() <= 0 ||
-            sale.getUnitPrice() <= 0) {
-
+                sale.getQuantity() <= 0 ||
+                sale.getUnitPrice() <= 0) {
             return false;
         }
 
-        // Check duplicate Sale ID
         for (Sale s : FarmData.saleList) {
-
             if (s.getSaleId() == sale.getSaleId()) {
                 return false;
             }
         }
 
-        // Find animal batch
-        Animal animal = findAnimal(
-            sale.getAnimalType(),
-            sale.getAnimalId()
-        );
+        Object animal = findAnimal(
+                sale.getAnimalType(), sale.getAnimalId());
 
-        if (animal == null) {
+        if (animal == null) return false;
+
+        int oldQuantity;
+        double oldCost;
+
+        if (animal instanceof Cattle) {
+            Cattle c = (Cattle) animal;
+            oldQuantity = c.getQuantity();
+            oldCost = c.getTotalPurchaseCost();
+        }
+
+        else if (animal instanceof Goat) {
+            Goat g = (Goat) animal;
+            oldQuantity = g.getQuantity();
+            oldCost = g.getTotalPurchaseCost();
+        }
+
+        else {
+            Duck d = (Duck) animal;
+            oldQuantity = d.getQuantity();
+            oldCost = d.getTotalPurchaseCost();
+        }
+
+        if (oldQuantity < sale.getQuantity() ||
+                oldQuantity <= 0) {
             return false;
         }
 
-        int oldQuantity = animal.getQuantity();
-
-        double oldCost = animal.getTotalPurchaseCost();
-
-        // Check available stock
-        if (sale.getQuantity() > oldQuantity ||
-            oldQuantity <= 0) {
-
-            return false;
-        }
-
-        // Calculate cost per animal
         double costPerAnimal = oldCost / oldQuantity;
 
-        // Calculate COGS for this sale
         double cogs = costPerAnimal * sale.getQuantity();
 
-        // Calculate remaining stock
-        int newQuantity = oldQuantity - sale.getQuantity();
+        int remainingQuantity =
+                oldQuantity - sale.getQuantity();
 
-        double newCost = oldCost - cogs;
+        double remainingCost = oldCost - cogs;
 
-        // Save COGS in Sale record
+        if (animal instanceof Cattle) {
+            Cattle c = (Cattle) animal;
+            c.setQuantity(remainingQuantity);
+            c.setTotalPurchaseCost(remainingCost);
+        }
+
+        else if (animal instanceof Goat) {
+            Goat g = (Goat) animal;
+            g.setQuantity(remainingQuantity);
+            g.setTotalPurchaseCost(remainingCost);
+        }
+
+        else {
+            Duck d = (Duck) animal;
+            d.setQuantity(remainingQuantity);
+            d.setTotalPurchaseCost(remainingCost);
+        }
+
         sale.setCostOfGoodsSold(cogs);
 
-        // Update remaining animal stock and cost
-        animal.setQuantity(newQuantity);
-        animal.setTotalPurchaseCost(newCost);
-
-        // Save sale record
         FarmData.saleList.add(sale);
 
+        FileHandler.saveData();
         return true;
     }
 
@@ -117,7 +122,6 @@ public class SaleService {
     public Sale searchSale(int id) {
 
         for (Sale s : FarmData.saleList) {
-
             if (s.getSaleId() == id) {
                 return s;
             }

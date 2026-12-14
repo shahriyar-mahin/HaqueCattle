@@ -5,24 +5,32 @@ import java.util.ArrayList;
 
 import data.FarmData;
 import model.Goat;
+import util.FileHandler;
 
 public class GoatService {
 
-    // Add Goat
-    public void addGoat(Goat goat) {
+    public boolean addGoat(Goat goat) {
+
+        if (goat == null) return false;
+
+        for (Goat g : FarmData.goatList) {
+            if (g.getId() == goat.getId()) {
+                return false;
+            }
+        }
+
         FarmData.goatList.add(goat);
+        FileHandler.saveData();
+        return true;
     }
 
-    // Get All Goats
     public ArrayList<Goat> getAllGoats() {
         return FarmData.goatList;
     }
 
-    // Search Goat
     public Goat searchGoat(int id) {
 
         for (Goat g : FarmData.goatList) {
-
             if (g.getId() == id) {
                 return g;
             }
@@ -31,42 +39,39 @@ public class GoatService {
         return null;
     }
 
-    // Delete Goat
     public boolean deleteGoat(int id) {
 
-        Goat goat = searchGoat(id);
+        for (int i = 0; i < FarmData.goatList.size(); i++) {
 
-        if (goat != null) {
-            FarmData.goatList.remove(goat);
-            return true;
+            if (FarmData.goatList.get(i).getId() == id) {
+
+                FarmData.goatList.remove(i);
+                FileHandler.saveData();
+                return true;
+            }
         }
 
         return false;
     }
 
-    // Update Goat
-    public boolean updateGoat(
-            int id, String breed,
+    public boolean updateGoat(int id, String breed,
             int quantity, double cost,
             String category, String supplier) {
 
-        Goat g = searchGoat(id);
+        Goat goat = searchGoat(id);
 
-        if (g != null) {
+        if (goat == null) return false;
 
-            g.setBreed(breed);
-            g.setQuantity(quantity);
-            g.setTotalPurchaseCost(cost);
-            g.setCategory(category);
-            g.setSupplierName(supplier);
+        goat.setBreed(breed);
+        goat.setQuantity(quantity);
+        goat.setTotalPurchaseCost(cost);
+        goat.setCategory(category);
+        goat.setSupplierName(supplier);
 
-            return true;
-        }
-
-        return false;
+        FileHandler.saveData();
+        return true;
     }
 
-    // Total Goat Quantity
     public int getTotalQuantity() {
 
         int total = 0;
@@ -78,7 +83,6 @@ public class GoatService {
         return total;
     }
 
-    // Total Purchase Cost
     public double getTotalPurchaseCost() {
 
         double total = 0;
